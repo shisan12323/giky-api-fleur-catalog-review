@@ -1,31 +1,34 @@
-name: Verify Fleur-compatible npx package
-on: [push]
+name: Verify published Fleur launch on its managed Node version
+on:
+  push:
+    branches: [published-launch-verification]
+    paths: [.github/workflows/verify.yml]
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    env:
+      GIKY_FLEUR_ARCHIVE: "https://github.com/shisan12323/giky-api-fleur-catalog-review/releases/download/v0.1.0/giky-fleur-catalog-review-0.1.0.tgz"
+      GIKY_FLEUR_SHA256: "886e9b9ed1b16228ae751a1213f3ec8c496a263f61e695cf96f96046b58ba4f3"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: "24"
+          node-version: "20.9.0"
           package-manager-cache: false
-      - name: Pack the uploader artifact and seed the disposable install cache
+
+      - name: Verify the published archive and warm the isolated npm cache
         run: |
+          node --version
           npm ci --no-audit --no-fund
-          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
-          npm_config_cache="$RUNNER_TEMP/fleur-npx-cache" npx -y --package "$RUNNER_TEMP/giky-fleur-catalog-review-0.1.0.tgz" -- giky-fleur-catalog-review </dev/null
-      - name: Run packaged npx stdio review without networking
+          curl --fail --silent --show-error --location "$GIKY_FLEUR_ARCHIVE" --output "$RUNNER_TEMP/verified-package.tgz"
+          printf '%s  %s\n' "$GIKY_FLEUR_SHA256" "$RUNNER_TEMP/verified-package.tgz" | sha256sum --check
+          npm_config_cache="$RUNNER_TEMP/fleur-public-npx-cache" npx -y --package "$GIKY_FLEUR_ARCHIVE" -- giky-fleur-catalog-review </dev/null
+      - name: Try the exact public launch configuration with networking blocked
         run: |
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" env "PATH=$PATH" \
-            npm_config_cache="$RUNNER_TEMP/fleur-npx-cache" \
-            node verify.mjs "$RUNNER_TEMP/giky-fleur-catalog-review-0.1.0.tgz" fixtures
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: fleur-catalog-review-0.1.0
-          path: ${{ runner.temp }}/giky-fleur-catalog-review-0.1.0.tgz
-          if-no-files-found: error
+            npm_config_cache="$RUNNER_TEMP/fleur-public-npx-cache" node verify.mjs "$GIKY_FLEUR_ARCHIVE" fixtures

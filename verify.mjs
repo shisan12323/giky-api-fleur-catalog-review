@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-const entry = resolve(process.argv[2]);
+const entry = process.argv[2].startsWith("https://") ? process.argv[2] : resolve(process.argv[2]);
 const fixtures = resolve(process.argv[3]);
 const current = resolve(fixtures, "current.json");
 const previous = resolve(fixtures, "previous.json");
@@ -67,4 +67,4 @@ await checkClient(oversized, previous, async (client) => {
     assert(response.isError);
     assert.match(response.content[0].text, /2 MiB/);
 });
-console.log("Fleur npx archive verified: tools, pricing, fees, redaction, changes, pagination, unknown model, currency and byte limit");
+console.log("Exact published Fleur archive verified on Node 20.9.0: tools, pricing, fees, redaction, changes, pagination, unknown model, currency and byte limit");
