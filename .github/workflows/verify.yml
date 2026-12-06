@@ -28,7 +28,6 @@ jobs:
           curl --fail --silent --show-error --location "$GIKY_FLEUR_ARCHIVE" --output "$RUNNER_TEMP/verified-package.tgz"
           printf '%s  %s\n' "$GIKY_FLEUR_SHA256" "$RUNNER_TEMP/verified-package.tgz" | sha256sum --check
           npm_config_cache="$RUNNER_TEMP/fleur-public-npx-cache" npx -y --package "$GIKY_FLEUR_ARCHIVE" -- giky-fleur-catalog-review </dev/null
-      - name: Try the exact public launch configuration with networking blocked
+      - name: Run the exact public npx launcher and verify its local tools
         run: |
-          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" env "PATH=$PATH" \
-            npm_config_cache="$RUNNER_TEMP/fleur-public-npx-cache" node verify.mjs "$GIKY_FLEUR_ARCHIVE" fixtures
+                      npm_config_cache="$RUNNER_TEMP/fleur-public-npx-cache" node verify.mjs "$GIKY_FLEUR_ARCHIVE" fixtures

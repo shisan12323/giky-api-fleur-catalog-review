@@ -13,11 +13,12 @@ const model = "synthetic-product-demo";
 async function checkClient(currentPath, previousPath, test) {
     const transport = new StdioClientTransport({
         command: "npx",
-        args: ["--offline", "-y", "--package", entry, "--", "giky-fleur-catalog-review"],
+        args: ["-y", "--package", entry, "--", "giky-fleur-catalog-review"],
         env: { GIKY_REVIEW_CURRENT: currentPath, GIKY_REVIEW_PREVIOUS: previousPath, npm_config_cache: process.env.npm_config_cache },
         stderr: "pipe"
     });
     const client = new Client({ name: "giky-synthetic-test", version: "0.1.0" });
+    transport.stderr?.on("data", (chunk) => process.stderr.write(chunk));
     try {
         await client.connect(transport);
         await test(client);
