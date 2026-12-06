@@ -1,0 +1,31 @@
+name: Verify Fleur-compatible npx package
+on: [push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Pack the uploader artifact and seed the disposable install cache
+        run: |
+          npm ci --no-audit --no-fund
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          npm_config_cache="$RUNNER_TEMP/fleur-npx-cache" npx -y "$RUNNER_TEMP/giky-fleur-catalog-review-0.1.0.tgz" </dev/null
+      - name: Run packaged npx stdio review without networking
+        run: |
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" env "PATH=$PATH" \
+            npm_config_cache="$RUNNER_TEMP/fleur-npx-cache" \
+            node verify.mjs "$RUNNER_TEMP/giky-fleur-catalog-review-0.1.0.tgz" fixtures
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: fleur-catalog-review-0.1.0
+          path: ${{ runner.temp }}/giky-fleur-catalog-review-0.1.0.tgz
+          if-no-files-found: error

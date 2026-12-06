@@ -1,0 +1,42 @@
+{
+  "currency": "USD",
+  "models": [
+    {
+      "slug": "synthetic-product-demo",
+      "kind": "video",
+      "generationAvailable": false,
+      "summary": "Synthetic sample only",
+      "prices": [
+        {
+          "revision": 1,
+          "amount": "0.280000",
+          "unit": "second",
+          "resolution": "720p",
+          "duration": 5,
+          "operation": "image-to-video",
+          "when": {
+            "audio": false,
+            "quality": "standard"
+          },
+          "inputImageFee": {
+            "amount": "0.012000",
+            "free": 1
+          }
+        }
+      ]
+    },
+    {
+      "slug": "synthetic-listing-image",
+      "kind": "image",
+      "generationAvailable": false,
+      "prices": [
+        {
+          "amount": "0.125000",
+          "unit": "image",
+          "resolution": "1024*1536",
+          "operation": "text-to-image"
+        }
+      ]
+    }
+  ]
+}
