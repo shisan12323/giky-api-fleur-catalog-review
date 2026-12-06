@@ -18,7 +18,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
-          npm_config_cache="$RUNNER_TEMP/fleur-npx-cache" npx -y "$RUNNER_TEMP/giky-fleur-catalog-review-0.1.0.tgz" </dev/null
+          npm_config_cache="$RUNNER_TEMP/fleur-npx-cache" npx -y --package "$RUNNER_TEMP/giky-fleur-catalog-review-0.1.0.tgz" -- giky-fleur-catalog-review </dev/null
       - name: Run packaged npx stdio review without networking
         run: |
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" env "PATH=$PATH" \
